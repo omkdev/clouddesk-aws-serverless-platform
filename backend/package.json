@@ -1,0 +1,36 @@
+﻿{
+    "name":  "clouddesk-backend",
+    "version":  "1.0.0",
+    "description":  "CloudDesk serverless backend",
+    "main":  "src/handler.js",
+    "scripts":  {
+                    "test":  "node --test tests/",
+                    "test:watch":  "vitest",
+                    "start":  "node dev-server.js",
+                    "dev":  "node dev-server.js",
+                    "lint":  "eslint src/"
+                },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "type":  "commonjs",
+    "dependencies":  {
+                         "@aws-sdk/client-cloudwatch":  "^3.600.0",
+                         "@aws-sdk/client-cognito-identity-provider":  "^3.600.0",
+                         "@aws-sdk/client-dynamodb":  "^3.600.0",
+                         "@aws-sdk/client-eventbridge":  "^3.600.0",
+                         "@aws-sdk/client-s3":  "^3.600.0",
+                         "@aws-sdk/client-sqs":  "^3.600.0",
+                         "@aws-sdk/lib-dynamodb":  "^3.600.0",
+                         "@aws-sdk/s3-request-presigner":  "^3.600.0",
+                         "aws-jwt-verify":  "^5.0.0",
+                         "uuid":  "^14.0.3",
+                         "zod":  "^4.6.7"
+                     },
+    "devDependencies":  {
+                            "eslint":  "^9.0.0",
+                            "vitest":  "^5.1.2"
+                        }
+}
