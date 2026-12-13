@@ -6,7 +6,6 @@ const { hashPassword } = require('./utils/password');
 
 const DEFAULT_SETTINGS = {
   categories: ['General', 'Technical', 'Billing', 'Account'],
-  priorities: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'],
   slaHours: { LOW: 72, MEDIUM: 24, HIGH: 8, URGENT: 4 },
   appName: 'CloudDesk',
 };
@@ -503,6 +502,7 @@ class Store {
     const rows = this.db.prepare('SELECT key, value FROM settings').all();
     const result = { ...DEFAULT_SETTINGS };
     for (const r of rows) {
+      if (r.key === 'priorities') continue;
       try { result[r.key] = JSON.parse(r.value); } catch (_) { /* keep default */ }
     }
     return result;
@@ -511,6 +511,7 @@ class Store {
   setSettings(partial) {
     const stmt = this.db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
     for (const [k, v] of Object.entries(partial)) {
+      if (k === 'priorities') continue;
       stmt.run(k, JSON.stringify(v));
     }
     return this.getSettings();

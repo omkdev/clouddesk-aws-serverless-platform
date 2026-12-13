@@ -8,7 +8,6 @@ import { PRIORITIES, priorityLabel } from "../constants";
 export default function CreateTicket() {
   const [form, setForm] = useState({ title: "", description: "", category: "", priority: "MEDIUM" });
   const [categories, setCategories] = useState([]);
-  const [priorities, setPriorities] = useState(PRIORITIES);
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [warning, setWarning] = useState("");
@@ -22,7 +21,6 @@ export default function CreateTicket() {
         const data = await settingsService.get();
         const settings = data.settings || {};
         setCategories(settings.categories || ["General"]);
-        setPriorities(settings.priorities?.length ? settings.priorities : PRIORITIES);
         setForm((f) => ({ ...f, category: (settings.categories || ["General"])[0] }));
       } catch {
         setCategories(["General"]);
@@ -97,7 +95,7 @@ export default function CreateTicket() {
               {categories.map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
             <Select label="Priority" value={form.priority} onChange={(e) => upd("priority", e.target.value)}>
-              {priorities.map((p) => <option key={p} value={p}>{priorityLabel(p)}</option>)}
+              {PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabel(p)}</option>)}
             </Select>
           </div>
           <div className="mb-4">

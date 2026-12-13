@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { Card, Input, Textarea, Button, ErrorBox, SuccessBox, LoadingState, Badge } from "../components/UI";
 import { authService, settingsService } from "../services/api";
 import { apiErrorMessage } from "../api/client";
-import { roleLabel, PRIORITIES, priorityLabel } from "../constants";
+import { roleLabel, PRIORITIES } from "../constants";
 
 export default function Settings() {
   const { user, refreshUser } = useAuth();
@@ -16,7 +16,7 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
 
   const [settings, setSettings] = useState(null);
-  const [adminForm, setAdminForm] = useState({ categoriesText: "", appName: "", priorities: [], slaHours: {} });
+  const [adminForm, setAdminForm] = useState({ categoriesText: "", appName: "", slaHours: {} });
   const [settingsError, setSettingsError] = useState("");
   const [settingsSuccess, setSettingsSuccess] = useState("");
   const [settingsBusy, setSettingsBusy] = useState(false);
@@ -32,7 +32,6 @@ export default function Settings() {
           setAdminForm({
             categoriesText: (s.categories || []).join("\n"),
             appName: s.appName || "CloudDesk",
-            priorities: s.priorities || [...PRIORITIES],
             slaHours: s.slaHours || {},
           });
         })
@@ -74,13 +73,6 @@ export default function Settings() {
     } finally { setBusy(false); }
   };
 
-  const togglePriority = (p) => {
-    setAdminForm((f) => ({
-      ...f,
-      priorities: f.priorities.includes(p) ? f.priorities.filter((x) => x !== p) : [...f.priorities, p],
-    }));
-  };
-
   const saveAdminSettings = async (e) => {
     e.preventDefault();
     setSettingsBusy(true);
@@ -95,7 +87,6 @@ export default function Settings() {
       }
       const data = await settingsService.update({
         categories,
-        priorities: adminForm.priorities,
         slaHours,
         appName: adminForm.appName.trim(),
       });
@@ -103,7 +94,6 @@ export default function Settings() {
       setAdminForm((f) => ({
         ...f,
         categoriesText: (data.settings.categories || []).join("\n"),
-        priorities: data.settings.priorities || f.priorities,
         slaHours: data.settings.slaHours || f.slaHours,
         appName: data.settings.appName || f.appName,
       }));
@@ -161,33 +151,7 @@ export default function Settings() {
                 onChange={(e) => setAdminForm({ ...adminForm, categoriesText: e.target.value })}
                 required
               />
-              <div className="mb-3">
-                <span className="block text-sm font-medium mb-1">Enabled priorities</span>
-                <div className="flex flex-wrap gap-3">
-                  {PRIORITIES.map((p) => (
-                    <label key={p} className="flex items-center gap-1 text-sm">
-                      <input type="checkbox" checked={adminForm.priorities.includes(p)} onChange={() => togglePriority(p)} />
-                      {priorityLabel(p)}
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div className="mb-4">
-                <span className="block text-sm font-medium mb-1">SLA deadlines (hours per priority)</span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {PRIORITIES.map((p) => (
-                    <Input
-                      key={p}
-                      label={priorityLabel(p)}
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={adminForm.slaHours[p] ?? ""}
-                      onChange={(e) => setAdminForm((f) => ({ ...f, slaHours: { ...f.slaHours, [p]: e.target.value } }))}
-                    />
-                  ))}
-                </div>
-              </div>
+
               <Button disabled={settingsBusy}>{settingsBusy ? "Saving..." : "Save application settings"}</Button>
             </form>
           )}
