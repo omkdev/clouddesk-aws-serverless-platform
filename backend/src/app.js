@@ -1039,11 +1039,6 @@ function createApp({ store, uploadsDir, devResetCode = true }) {
               errors.push({ field: 'categories', message: 'Categories must be a non-empty list of names' });
             } else updates.categories = body.categories.map((c) => c.trim());
           }
-          if (body.priorities !== undefined) {
-            if (!Array.isArray(body.priorities) || body.priorities.length === 0 || body.priorities.some((p) => !PRIORITIES.includes(p))) {
-              errors.push({ field: 'priorities', message: `Priorities must be a non-empty subset of ${PRIORITIES.join(', ')}` });
-            } else updates.priorities = [...new Set(body.priorities)];
-          }
           if (body.slaHours !== undefined) {
             if (typeof body.slaHours !== 'object' || body.slaHours === null) {
               errors.push({ field: 'slaHours', message: 'SLA hours must be an object keyed by priority' });
